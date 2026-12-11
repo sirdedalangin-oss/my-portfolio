@@ -344,3 +344,64 @@ a:hover { color: var(--accent); }
   .project-img img { transition: transform .55s cubic-bezier(.16, 1, .3, 1); }
   .project-card:hover .project-img img { transform: scale(1.045); }
 }
+
+
+/* Scroll-linked animations reverse naturally when the reader scrolls back. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(.section-title, .group-title, .project-card, .timeline-item,
+      .about-card, .skill-category, .cert-card, .gallery-item,
+      .contact-info, .contact-form) {
+      animation: scroll-fade linear both;
+      animation-timeline: view(block 74px 0px);
+      animation-range: entry 0% exit 100%;
+      --scroll-lift: 22px;
+    }
+
+    :is(.section-title, .group-title) { --scroll-lift: 14px; }
+    :is(.gallery-item, .cert-card) { --scroll-lift: 16px; }
+    .projects-grid .project-card:nth-child(3n+2) { --scroll-lift: 34px; }
+    .projects-grid .project-card:nth-child(3n+3) { --scroll-lift: 46px; }
+
+    @keyframes scroll-fade {
+      0% { opacity: .1; translate: 0 var(--scroll-lift); }
+      19%, 81% { opacity: 1; translate: 0 0; }
+      100% { opacity: .1; translate: 0 -12px; }
+    }
+
+    .hero { overflow: clip; }
+
+    .hero-container {
+      animation: hero-scroll-out linear both;
+      animation-timeline: view(block 74px 0px);
+      animation-range: exit 15% exit 96%;
+    }
+
+    :is(.hero-container, .project-card, .timeline-item, .about-card, .skill-category,
+      .cert-card, .gallery-item, .contact-info, .contact-form):focus-within {
+      opacity: 1 !important;
+    }
+
+    @keyframes hero-scroll-out {
+      from { opacity: 1; translate: 0 0; }
+      to { opacity: .15; translate: 0 -28px; }
+    }
+
+    .navbar::after {
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--accent);
+      content: "";
+      pointer-events: none;
+      transform-origin: left;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  }
+}

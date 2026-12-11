@@ -168,10 +168,13 @@ function syncMotionPreference() {
   if (!motionPreference.matches || !('IntersectionObserver' in window)) return;
 
   revealObserver = new IntersectionObserver(revealOnScroll, { rootMargin: '0px 0px -40px' });
-  document.querySelectorAll([
-    '.section-title', '.group-title', '.project-card', '.timeline-item',
-    '.about-card', '.skill-category', '.cert-card', '.gallery-item', '.contact-grid'
-  ].join(', ')).forEach(element => {
+  // Native scroll timelines handle repeatable fades. Keep the featured image reveal
+  // and use the original entrances as a fallback for browsers without timelines.
+  const selector = CSS.supports('animation-timeline: view()')
+    ? '.featured-projects .project-card'
+    : '.section-title, .group-title, .project-card, .timeline-item, .about-card, ' +
+      '.skill-category, .cert-card, .gallery-item, .contact-grid';
+  document.querySelectorAll(selector).forEach(element => {
     if (element.getBoundingClientRect().top > window.innerHeight) revealObserver.observe(element);
   });
 }
